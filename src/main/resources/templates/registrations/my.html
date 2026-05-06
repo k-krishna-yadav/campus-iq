@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My Registrations')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('registrations')}"></aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <h1 class="page-title">My Registrations</h1>
+                <p class="text-muted-soft mb-0">Your confirmed campus event seats.</p>
+            </div>
+            <a class="btn btn-primary" th:href="@{/events}">
+                <i class="bi bi-calendar-plus"></i> Find Events
+            </a>
+        </div>
+
+        <section class="table-panel mb-4" th:if="${!#lists.isEmpty(registrations)}">
+            <div class="table-header">
+                <div>
+                    <h2 class="h5 fw-bold mb-0">
+                        <i class="bi bi-bookmark-check"></i>
+                        <span th:text="|${myRegistrationCount} confirmed seats|">0 confirmed seats</span>
+                    </h2>
+                    <p class="text-muted-soft mb-0">Capacity and urgency stay current after every change.</p>
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Department</th>
+                        <th>Date</th>
+                        <th>Venue</th>
+                        <th>Seats</th>
+                        <th>Registered</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="registration : ${registrations}" th:with="insight=${registrationInsights[registration.event.id]}">
+                        <td class="fw-bold" th:text="${registration.event.title}">Event title</td>
+                        <td><span class="pill" th:text="${registration.event.department}">Department</span></td>
+                        <td th:text="${#temporals.format(registration.event.eventDate, 'dd MMM yyyy')}">Date</td>
+                        <td th:text="${registration.event.venue}">Venue</td>
+                        <td>
+                            <span class="fw-bold" th:text="${insight != null ? insight.remainingSeats : '-'}">0</span>
+                            <span class="text-muted-soft">left</span>
+                            <span class="pill rose ms-2" th:if="${insight != null and insight.urgent}" th:text="${insight.urgencyLabel}">Filling fast</span>
+                        </td>
+                        <td th:text="${#temporals.format(registration.registeredAt, 'dd MMM yyyy hh:mm a')}">Registered</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <a class="btn btn-sm btn-outline-primary" th:href="@{/events/{id}/open(id=${registration.event.id})}">
+                                    <i class="bi bi-eye"></i> Open
+                                </a>
+                                <form th:action="@{/events/{id}/unregister(id=${registration.event.id})}" method="post">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                    <input type="hidden" name="next" value="my-registrations">
+                                    <button class="btn btn-sm btn-outline-danger" type="submit">
+                                        <i class="bi bi-x-circle"></i> Cancel
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="empty-state mb-4" th:if="${#lists.isEmpty(registrations)}">
+            You have not registered for any events yet.
+        </div>
+
+        <section class="recommendation-strip">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">Next Best Moves</span>
+                    <h2>Recommended For You</h2>
+                </div>
+                <span class="pill teal"><i class="bi bi-stars"></i> Smart</span>
+            </div>
+            <div class="row g-3" th:if="${!#lists.isEmpty(recommendations)}">
+                <div class="col-md-4" th:each="recommendation : ${recommendations}">
+                    <a class="recommendation-mini d-block" th:href="@{/events/{id}/open(id=${recommendation.event.id})}">
+                        <div class="fw-bold mb-2" th:text="${recommendation.event.title}">Event title</div>
+                        <div class="small text-muted-soft" th:text="${recommendation.reason}">Reason</div>
+                    </a>
+                </div>
+            </div>
+            <div class="empty-state dark" th:if="${#lists.isEmpty(recommendations)}">
+                New recommendations appear as you participate.
+            </div>
+        </section>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

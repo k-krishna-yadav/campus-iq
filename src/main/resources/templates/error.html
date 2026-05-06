@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body class="auth-page">
+<main class="auth-card text-center">
+    <span class="brand-mark mb-3">IQ</span>
+    <h1 class="h3 fw-bold">Something went wrong</h1>
+    <p class="text-muted-soft" th:text="${message != null ? message : 'CampusIQ could not complete that request.'}">
+        CampusIQ could not complete that request.
+    </p>
+    <a class="btn btn-primary" th:href="@{/dashboard}">Go to Dashboard</a>
+</main>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Event Registrations')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('admin-registrations')}"></aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <a class="fw-bold d-inline-flex align-items-center gap-1 mb-2" th:href="@{/admin/dashboard}">
+                    <i class="bi bi-arrow-left"></i> Back to control center
+                </a>
+                <h1 class="page-title" th:text="${event.title}">Event registrations</h1>
+                <p class="text-muted-soft mb-0" th:text="${event.department}">Department</p>
+            </div>
+            <a class="btn btn-outline-primary" th:href="@{/admin/events/{id}/edit(id=${event.id})}">
+                <i class="bi bi-pencil"></i> Edit Event
+            </a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <section class="stat-card">
+                    <div class="stat-value" th:text="${insight.registeredCount}">0</div>
+                    <div class="text-muted-soft fw-semibold">Registered Students</div>
+                </section>
+            </div>
+            <div class="col-md-4">
+                <section class="stat-card">
+                    <div class="stat-value" th:text="${insight.remainingSeats}">0</div>
+                    <div class="text-muted-soft fw-semibold">Seats Left</div>
+                </section>
+            </div>
+            <div class="col-md-4">
+                <section class="stat-card">
+                    <div class="stat-value" th:text="${insight.performanceScore}">0</div>
+                    <div class="text-muted-soft fw-semibold">Performance Score</div>
+                </section>
+            </div>
+        </div>
+
+        <section class="table-panel" th:if="${!#lists.isEmpty(registrations)}">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Registered At</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="registration : ${registrations}">
+                        <td class="fw-bold" th:text="${registration.user.name}">Student</td>
+                        <td th:text="${registration.user.email}">Email</td>
+                        <td><span class="pill" th:text="${registration.user.department}">Department</span></td>
+                        <td th:text="${#temporals.format(registration.registeredAt, 'dd MMM yyyy hh:mm a')}">Registered</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(registrations)}">No students have registered for this event yet.</div>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

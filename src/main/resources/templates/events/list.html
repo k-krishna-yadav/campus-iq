@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Events')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('events')}"></aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <h1 class="page-title">Events</h1>
+                <p class="text-muted-soft mb-0">Search campus opportunities and reserve your seat.</p>
+            </div>
+        </div>
+
+        <section class="panel search-panel mb-4">
+            <form th:action="@{/events}" method="get" class="row g-2 align-items-center">
+                <div class="col-md">
+                    <label for="q" class="visually-hidden">Search events</label>
+                    <input id="q" name="q" type="search" class="form-control" th:value="${query}" placeholder="Search by title or department" aria-label="Search events">
+                </div>
+                <div class="col-md-auto d-grid">
+                    <button class="btn btn-primary" type="submit"><i class="bi bi-search"></i> Search</button>
+                </div>
+                <div class="col-md-auto d-grid" th:if="${query != null and !query.isBlank()}">
+                    <a class="btn btn-outline-secondary" th:href="@{/events}">Clear</a>
+                </div>
+            </form>
+        </section>
+
+        <section class="recommendation-strip mb-4">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">Smart Matching</span>
+                    <h2>Recommended For You</h2>
+                </div>
+                <span class="pill teal"><i class="bi bi-cpu"></i> CampusIQ Brain</span>
+            </div>
+            <div class="row g-3" th:if="${!#lists.isEmpty(recommendations)}">
+                <div class="col-md-6 col-xl-3" th:each="recommendation : ${recommendations}">
+                    <a class="recommendation-mini d-block" th:href="@{/events/{id}/open(id=${recommendation.event.id})}">
+                        <div class="fw-bold mb-2" th:text="${recommendation.event.title}">Event title</div>
+                        <div class="small text-muted-soft" th:text="${recommendation.reason}">Reason</div>
+                    </a>
+                </div>
+            </div>
+            <div class="empty-state dark" th:if="${#lists.isEmpty(recommendations)}">
+                Register for one event to activate better matches.
+            </div>
+        </section>
+
+        <section>
+            <div class="event-grid" th:if="${!#lists.isEmpty(eventInsights)}">
+                <article class="event-card" th:each="insight : ${eventInsights}">
+                    <img class="event-image" th:src="${insight.event.imageUrl}" th:alt="${insight.event.title}">
+                    <div class="event-card-body">
+                        <div class="badge-row">
+                            <span class="pill" th:text="${insight.event.department}">Department</span>
+                            <span class="pill teal" th:if="${insight.recommended}"><i class="bi bi-stars"></i> Recommended</span>
+                            <span class="pill rose" th:if="${insight.trending}"><i class="bi bi-fire"></i> Trending</span>
+                            <span class="pill amber" th:if="${insight.registered}"><i class="bi bi-bookmark-check"></i> Registered</span>
+                        </div>
+                        <h2 class="event-title" th:text="${insight.event.title}">Event title</h2>
+                        <p class="text-muted-soft flex-grow-1" th:text="${#strings.abbreviate(insight.event.description, 120)}">Description</p>
+                        <div class="tag-row" th:if="${!#lists.isEmpty(insight.tags)}">
+                            <span th:each="tag : ${insight.tags}" th:text="${tag}">AI</span>
+                        </div>
+                        <div class="seat-line">
+                            <span><strong th:text="${insight.remainingSeats}">0</strong> of <span th:text="${insight.event.maxParticipants}">0</span> seats left</span>
+                            <span th:if="${insight.urgent}" th:text="${insight.urgencyLabel}">Filling fast</span>
+                        </div>
+                        <div class="progress slim" role="progressbar" aria-label="Registration progress">
+                            <div class="progress-bar" th:style="|width: ${insight.capacityPercent}%|"></div>
+                        </div>
+                        <div class="meta-row mt-3 mb-3">
+                            <span><i class="bi bi-calendar2"></i><span th:text="${#temporals.format(insight.event.eventDate, 'dd MMM yyyy')}">Date</span></span>
+                            <span><i class="bi bi-geo-alt"></i><span th:text="${insight.event.venue}">Venue</span></span>
+                        </div>
+                        <div class="event-actions mt-auto">
+                            <a class="btn btn-outline-primary" th:href="@{/events/{id}/open(id=${insight.event.id})}">
+                                <i class="bi bi-eye"></i> Details
+                            </a>
+                            <form th:action="@{/events/{id}/register(id=${insight.event.id})}" method="post" th:if="${!insight.registered and !insight.full}">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <input type="hidden" name="next" value="events">
+                                <input type="hidden" name="q" th:value="${query}">
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="bi bi-check2-circle"></i> Register
+                                </button>
+                            </form>
+                            <form th:action="@{/events/{id}/unregister(id=${insight.event.id})}" method="post" th:if="${insight.registered}">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <input type="hidden" name="next" value="events">
+                                <input type="hidden" name="q" th:value="${query}">
+                                <button class="btn btn-outline-danger" type="submit">
+                                    <i class="bi bi-x-circle"></i> Unregister
+                                </button>
+                            </form>
+                            <button class="btn btn-secondary" type="button" disabled th:if="${!insight.registered and insight.full}">
+                                <i class="bi bi-lock"></i> Full
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            </div>
+            <div class="empty-state" th:if="${#lists.isEmpty(eventInsights)}">
+                No events matched your search.
+            </div>
+        </section>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+target/
+*.class
+*.log
+*.jar
+*.war
+node_modules/
+.env
+.idea/
+.vscode/

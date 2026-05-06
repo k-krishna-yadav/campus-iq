@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Your Campus. Intelligent.')}"></head>
+<body class="landing-page">
+<header class="landing-nav">
+    <a class="landing-brand" th:href="@{/}">
+        <span class="brand-mark">IQ</span>
+        <span>CampusIQ</span>
+    </a>
+    <nav>
+        <a th:href="@{/auth/login}">Login</a>
+        <a class="btn btn-primary" th:href="@{/auth/register}">Register</a>
+    </nav>
+</header>
+
+<main>
+    <section class="landing-hero">
+        <div class="hero-copy">
+            <span class="eyebrow">Smart Campus Event Management</span>
+            <h1>Your Campus. Intelligent.</h1>
+            <p>AI-powered event discovery</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary btn-lg" th:href="@{/auth/register}">
+                    <i class="bi bi-arrow-right-circle"></i> Get Started
+                </a>
+                <a class="btn btn-light btn-lg" th:href="@{/events}">
+                    <i class="bi bi-compass"></i> Explore Events
+                </a>
+            </div>
+        </div>
+        <div class="hero-product">
+            <img src="https://images.unsplash.com/photo-1523580494863-6f3031224c94?auto=format&fit=crop&w=1200&q=80" alt="Students at a campus event">
+            <div class="product-preview">
+                <div class="preview-header">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+                <div class="preview-score">
+                    <div>
+                        <small>CampusIQ Score</small>
+                        <strong>72</strong>
+                    </div>
+                    <span>Active</span>
+                </div>
+                <div class="preview-list">
+                    <div>
+                        <i class="bi bi-stars"></i>
+                        <span>AI Hack Night</span>
+                        <strong>92%</strong>
+                    </div>
+                    <div>
+                        <i class="bi bi-fire"></i>
+                        <span>Startup Sprint</span>
+                        <strong>Trending</strong>
+                    </div>
+                    <div>
+                        <i class="bi bi-lightning-charge"></i>
+                        <span>Cloud Workshop</span>
+                        <strong>4 seats</strong>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="social-proof">
+        <span>Used by 500+ students</span>
+        <span>Personalized dashboards</span>
+        <span>Live event demand signals</span>
+    </section>
+
+    <section class="landing-section">
+        <div class="section-heading centered">
+            <span class="eyebrow">How It Works</span>
+            <h2>Discover, register, grow</h2>
+        </div>
+        <div class="steps-grid">
+            <article>
+                <i class="bi bi-compass"></i>
+                <h3>Discover</h3>
+                <p>CampusIQ ranks events by fit, momentum, and relevance to each student.</p>
+            </article>
+            <article>
+                <i class="bi bi-bookmark-check"></i>
+                <h3>Register</h3>
+                <p>Students reserve seats instantly while capacity and urgency stay live.</p>
+            </article>
+            <article>
+                <i class="bi bi-graph-up-arrow"></i>
+                <h3>Grow</h3>
+                <p>Participation builds a memorable CampusIQ Score across departments and months.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="smart-explain">
+        <div>
+            <span class="eyebrow">Recommendation Engine</span>
+            <h2>Built like a product, not a filter.</h2>
+            <p>CampusIQ combines department fit, previous registrations, event keywords, seat pressure, and engagement history to surface the next best opportunity.</p>
+        </div>
+        <div class="signal-board">
+            <div><span>Department match</span><strong>+50</strong></div>
+            <div><span>Keyword similarity</span><strong>+20</strong></div>
+            <div><span>Engagement history</span><strong>+18</strong></div>
+            <div><span>Campus demand</span><strong>+10</strong></div>
+        </div>
+    </section>
+
+    <section class="landing-section">
+        <div class="section-heading centered">
+            <span class="eyebrow">Control + Intelligence</span>
+            <h2>Smart, trending, AI-ready</h2>
+        </div>
+        <div class="feature-grid">
+            <article>
+                <i class="bi bi-stars"></i>
+                <h3>Smart Recommendations</h3>
+                <p>Personalized event rankings adapt as students explore and register.</p>
+            </article>
+            <article>
+                <i class="bi bi-fire"></i>
+                <h3>Real-time Trends</h3>
+                <p>Recent activity and registration velocity reveal what is gaining momentum.</p>
+            </article>
+            <article>
+                <i class="bi bi-magic"></i>
+                <h3>AI Insights</h3>
+                <p>Each event can explain its value, skills, audience, and career relevance.</p>
+            </article>
+            <article>
+                <i class="bi bi-people"></i>
+                <h3>Live Capacity</h3>
+                <p>Capacity, seat pressure, and registration state update on every action.</p>
+            </article>
+        </div>
+    </section>
+
+    <section class="testimonials">
+        <article>
+            <p>"CampusIQ made our events feel curated instead of scattered. Students actually found the right workshops."</p>
+            <strong>Riya Menon</strong>
+            <span>Student Council Lead</span>
+        </article>
+        <article>
+            <p>"The admin dashboard gives us instant demand signals. It feels closer to a SaaS product than a college portal."</p>
+            <strong>Aditya Rao</strong>
+            <span>Technical Club Coordinator</span>
+        </article>
+        <article>
+            <p>"The score system made participation visible. It gave students a reason to explore beyond one department."</p>
+            <strong>Nisha Patel</strong>
+            <span>Events Faculty Mentor</span>
+        </article>
+    </section>
+</main>
+
+<footer class="landing-footer">
+    <span>CampusIQ</span>
+    <span>Smart campus event intelligence</span>
+</footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

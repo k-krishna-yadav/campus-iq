@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('All Registrations')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('admin-registrations')}"></aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <h1 class="page-title">All Registrations</h1>
+                <p class="text-muted-soft mb-0">Audit every event registration across campus.</p>
+            </div>
+            <a class="btn btn-outline-primary" th:href="@{/admin/dashboard}">
+                <i class="bi bi-grid-1x2 me-1"></i> Dashboard
+            </a>
+        </div>
+
+        <section class="table-panel" th:if="${!#lists.isEmpty(registrations)}">
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Email</th>
+                        <th>Student Department</th>
+                        <th>Event</th>
+                        <th>Event Department</th>
+                        <th>Registered At</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="registration : ${registrations}">
+                        <td class="fw-bold" th:text="${registration.user.name}">Student</td>
+                        <td th:text="${registration.user.email}">Email</td>
+                        <td th:text="${registration.user.department}">Department</td>
+                        <td th:text="${registration.event.title}">Event</td>
+                        <td><span class="pill" th:text="${registration.event.department}">Event Department</span></td>
+                        <td th:text="${#temporals.format(registration.registeredAt, 'dd MMM yyyy hh:mm a')}">Registered</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <div class="empty-state" th:if="${#lists.isEmpty(registrations)}">No registrations have been submitted yet.</div>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>

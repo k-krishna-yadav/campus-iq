@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${event != null ? event.title : 'Event Details'})}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments/layout :: sidebar('events')}"></aside>
+
+    <main class="main-content">
+        <div class="topbar">
+            <div>
+                <a class="fw-bold d-inline-flex align-items-center gap-1 mb-2" th:href="@{/events}">
+                    <i class="bi bi-arrow-left"></i> Back to events
+                </a>
+                <h1 class="page-title" th:text="${event.title}">Event title</h1>
+                <p class="text-muted-soft mb-0" th:text="${event.department}">Department</p>
+            </div>
+        </div>
+
+        <section class="detail-hero" th:if="${event != null and insight != null}">
+            <img class="detail-image" th:src="${event.imageUrl != null ? event.imageUrl : ''}" th:alt="${event.title != null ? event.title : 'Event image'}">
+            <div class="detail-summary">
+                <div class="badge-row">
+                    <span class="pill"><i class="bi bi-building"></i><span th:text="${event.department != null ? event.department : 'General'}">Department</span></span>
+                    <span class="pill rose" th:if="${insight.trending}"><i class="bi bi-fire"></i> Trending</span>
+                    <span class="pill teal" th:if="${insight.recommended}"><i class="bi bi-stars"></i> Recommended</span>
+                    <span class="pill amber" th:if="${insight.newEvent}">New</span>
+                </div>
+                <div class="tag-row mt-3" th:if="${insight.tags != null and !#lists.isEmpty(insight.tags)}">
+                    <span th:each="tag : ${insight.tags}" th:text="${tag}">AI</span>
+                </div>
+                <div class="metric-stack">
+                    <div>
+                        <strong th:text="${registeredCount}">0</strong>
+                        <span>Participants</span>
+                    </div>
+                    <div>
+                        <strong th:text="${remainingSeats}">0</strong>
+                        <span>Seats left</span>
+                    </div>
+                    <div>
+                        <strong th:text="${insight.performanceScore}">0</strong>
+                        <span>Performance</span>
+                    </div>
+                </div>
+                <div class="progress" role="progressbar" aria-label="Registration progress">
+                    <div class="progress-bar" th:style="|width: ${insight.capacityPercent}%|"></div>
+                </div>
+                <div class="urgency-callout" th:if="${insight.urgent}">
+                    <i class="bi bi-lightning-charge"></i>
+                    <span th:text="${insight.urgencyLabel}">Filling fast</span>
+                </div>
+                <div class="recommendation-reason" th:if="${insight.recommended}">
+                    <span class="eyebrow">Why CampusIQ picked this</span>
+                    <p th:text="${insight.recommendationReason}">Matches your interests.</p>
+                </div>
+                <form th:action="@{/events/{id}/register(id=${event.id})}" method="post" th:if="${!alreadyRegistered and !isFull and event.id != null}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button class="btn btn-primary btn-lg w-100" type="submit">
+                        <i class="bi bi-check2-circle"></i> Register
+                    </button>
+                </form>
+                <form th:action="@{/events/{id}/unregister(id=${event.id})}" method="post" th:if="${alreadyRegistered and event.id != null}">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button class="btn btn-outline-danger btn-lg w-100" type="submit">
+                        <i class="bi bi-x-circle"></i> Unregister
+                    </button>
+                </form>
+                <button class="btn btn-secondary btn-lg w-100" type="button" disabled th:if="${!alreadyRegistered and isFull}">
+                    <i class="bi bi-lock"></i> Event Full
+                </button>
+            </div>
+        </section>
+
+        <section class="detail-content" th:if="${event != null}">
+            <div>
+                <span class="eyebrow">Overview</span>
+                <h2>About this event</h2>
+                <p th:text="${event.description != null ? event.description : ''}">Description</p>
+            </div>
+            <div class="detail-facts">
+                <div>
+                    <i class="bi bi-calendar2"></i>
+                    <span th:text="${event.eventDate != null ? #temporals.format(event.eventDate, 'dd MMM yyyy') : 'TBA'}">Date</span>
+                </div>
+                <div>
+                    <i class="bi bi-clock"></i>
+                    <span th:text="${event.eventTime != null ? #temporals.format(event.eventTime, 'hh:mm a') : 'TBA'}">Time</span>
+                </div>
+                <div>
+                    <i class="bi bi-geo-alt"></i>
+                    <span th:text="${event.venue != null ? event.venue : 'TBA'}">Venue</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel p-4 mb-4" th:if="${event != null}">
+            <span class="eyebrow">AI Insight</span>
+            <h2 class="h5 fw-bold">Why you should attend</h2>
+            <p class="mb-0" th:text="${whyAttend != null ? whyAttend : 'This event offers practical learning and networking opportunities.'}">
+                This event is a strong chance to learn practical ideas, connect with peers, and gain exposure to campus opportunities.
+            </p>
+        </section>
+
+        <section class="panel p-4 mb-4" th:if="${mapEmbedUrl != null and !mapEmbedUrl.isBlank()}">
+            <span class="eyebrow">Location</span>
+            <h2 class="h5 fw-bold">Map</h2>
+            <iframe
+                title="Event location map"
+                th:src="${mapEmbedUrl}"
+                class="w-100 rounded border"
+                style="height: 320px;"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </section>
+
+        <section class="panel p-4 mb-4" th:if="${event != null}">
+            <span class="eyebrow">Share</span>
+            <h2 class="h5 fw-bold">Share this event</h2>
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-outline-secondary" type="button" id="copyLinkBtn" th:data-share-url="${shareUrl != null ? shareUrl : ''}">
+                    <i class="bi bi-link-45deg"></i> Copy Link
+                </button>
+                <a class="btn btn-outline-success"
+                   th:href="@{|https://wa.me/?text=${#uris.escapeQueryParam((shareText != null ? shareText : '') + ' ' + (shareUrl != null ? shareUrl : ''))}|}"
+                   target="_blank" rel="noopener noreferrer">
+                    <i class="bi bi-whatsapp"></i> WhatsApp
+                </a>
+                <a class="btn btn-outline-primary"
+                   th:href="@{|mailto:?subject=${#uris.escapeQueryParam(event.title != null ? event.title : 'CampusIQ Event')}&body=${#uris.escapeQueryParam((shareText != null ? shareText : '') + ' ' + (shareUrl != null ? shareUrl : ''))}|}">
+                    <i class="bi bi-envelope"></i> Email
+                </a>
+            </div>
+            <div class="small text-muted-soft mt-2" id="copyLinkStatus"></div>
+        </section>
+
+        <section class="ai-insight-panel" th:if="${event != null and aiInsight != null}">
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">OpenAI Insights</span>
+                    <h2>AI Event Brief</h2>
+                </div>
+                <span class="pill teal"><i class="bi bi-magic"></i> Cached</span>
+            </div>
+            <div th:if="${aiInsight.available}">
+                <p class="ai-summary" th:text="${aiInsight.summary}">Insight summary</p>
+                <div class="ai-grid">
+                    <div>
+                        <i class="bi bi-person-check"></i>
+                        <strong>Best for</strong>
+                        <span th:text="${aiInsight.audience}">Audience</span>
+                    </div>
+                    <div>
+                        <i class="bi bi-briefcase"></i>
+                        <strong>Career value</strong>
+                        <span th:text="${aiInsight.careerValue}">Career value</span>
+                    </div>
+                    <div>
+                        <i class="bi bi-clipboard-check"></i>
+                        <strong>Prep</strong>
+                        <span th:text="${aiInsight.suggestedPrep}">Suggested prep</span>
+                    </div>
+                </div>
+                <div class="ai-skill-list" th:if="${aiInsight.skills != null and !#lists.isEmpty(aiInsight.skills)}">
+                    <span th:each="skill : ${aiInsight.skills}" th:text="${skill}">Skill</span>
+                </div>
+            </div>
+            <div class="empty-state m-0" th:if="${!aiInsight.available}" th:text="${aiInsight.statusMessage}">
+                AI insights are temporarily unavailable.
+            </div>
+        </section>
+        <section class="panel p-4 mb-4" th:if="${event == null}">
+            <h2 class="h5 fw-bold mb-2">Event not found</h2>
+            <p class="mb-3">The event details are unavailable right now.</p>
+            <a class="btn btn-outline-primary" th:href="@{/events}">
+                <i class="bi bi-arrow-left"></i> Back to events
+            </a>
+        </section>
+    </main>
+</div>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script>
+    (() => {
+        const copyBtn = document.getElementById('copyLinkBtn');
+        const copyStatus = document.getElementById('copyLinkStatus');
+        if (!copyBtn) {
+            return;
+        }
+        copyBtn.addEventListener('click', async () => {
+            const url = copyBtn.getAttribute('data-share-url') || window.location.href;
+            try {
+                await navigator.clipboard.writeText(url);
+                if (copyStatus) {
+                    copyStatus.textContent = 'Link copied.';
+                }
+            } catch (error) {
+                if (copyStatus) {
+                    copyStatus.textContent = 'Unable to copy. Please copy from the address bar.';
+                }
+            }
+        });
+    })();
+</script>
+</body>
+</html>
